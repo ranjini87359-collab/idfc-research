@@ -1,0 +1,583 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><style>.ez{font-size:15px;line-height:1.6;margin:6px 0 10px;padding:8px 12px;border-left:4px solid #9d1d27;background:rgba(127,127,127,.09)}
+.ezbox{font-size:16px;line-height:1.65;margin:14px auto 0;max-width:1140px;width:calc(100% - 32px);box-sizing:border-box;padding:16px 20px;border:2px solid #9d1d27;border-radius:12px;background:rgba(127,127,127,.06)}
+.ezbox h2{font-size:20px;margin:0 0 8px}.ezbox li{margin:6px 0}.ezbox summary{cursor:pointer;font-weight:700;margin-top:10px}
+p.plain,li{font-size:15px!important;line-height:1.6!important}p.src{display:none}body.showsrc p.src{display:block}
+.ezbtn{margin-top:10px;padding:6px 14px;cursor:pointer;font:inherit}</style><style>.nav{display:none!important}.verdict{margin-top:14px!important}.ezbox{position:relative;z-index:1}</style></head><body>
+<title>Growth X-ray</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="Interactive equity-research dashboard on IDFC FIRST Bank (Indian private bank) built for a Finvent 2027 case competition. Sliders and clickable charts show capital, growth, credit quality and valuation. Maroon and white bank-style palette; similar to a Power BI report.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<style>
+/* Layout: wine header band, then a sticky control rail beside card grids. Maroon leads, status colours stay separate. */
+:root{
+  --bg:#F6F1F0; --surface:#FFFFFF; --surface2:#FAF5F4; --ink:#241517; --ink2:#665659; --ink3:#948487; --line:#E8DCDA; --grid:#EFE5E3;
+  --brand:#9C1D26; --brand2:#C8283A; --wine:#5A0E19; --wine2:#7C1523; --blush:#F8E6E6; --onwine:#FFFFFF; --onwine2:#F1D2D5;
+  --good:#17775A; --good-bg:#E3F3EC; --warn:#A8650F; --warn-bg:#FBF0DC; --bad:#B42318; --bad-bg:#FBE6E3; --info-bg:#F1EEFB;
+  --s-base:#9C1D26; --s-stress:#5A4FCF; --s-bull:#1B8A6B; --s-bear:#C77A1E; --s-neutral:#8C7C7F;
+  --shadow:0 1px 2px rgba(60,20,25,.06),0 6px 20px rgba(60,20,25,.05);
+  --f-body:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; --f-mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#150C0E; --surface:#1F1315; --surface2:#271A1D; --ink:#F5ECEC; --ink2:#BCA9AC; --ink3:#8E7B7E; --line:#3A2A2D; --grid:#2E2023;
+  --brand:#E8707E; --brand2:#F08A96; --wine:#2F0A11; --wine2:#4A1019; --blush:#3A1B20; --onwine:#FFFFFF; --onwine2:#E7C3C8;
+  --good:#3DBE95; --good-bg:#12332A; --warn:#E3A74B; --warn-bg:#3A2A10; --bad:#F2807A; --bad-bg:#3C1815; --info-bg:#25214A;
+  --s-base:#E8707E; --s-stress:#9089EE; --s-bull:#2DB48A; --s-bear:#C9912E; --s-neutral:#A8989B;
+  --shadow:0 1px 2px rgba(0,0,0,.4); color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#150C0E; --surface:#1F1315; --surface2:#271A1D; --ink:#F5ECEC; --ink2:#BCA9AC; --ink3:#8E7B7E; --line:#3A2A2D; --grid:#2E2023;
+  --brand:#E8707E; --brand2:#F08A96; --wine:#2F0A11; --wine2:#4A1019; --blush:#3A1B20; --onwine:#FFFFFF; --onwine2:#E7C3C8;
+  --good:#3DBE95; --good-bg:#12332A; --warn:#E3A74B; --warn-bg:#3A2A10; --bad:#F2807A; --bad-bg:#3C1815; --info-bg:#25214A;
+  --s-base:#E8707E; --s-stress:#9089EE; --s-bull:#2DB48A; --s-bear:#C9912E; --s-neutral:#A8989B;
+  --shadow:0 1px 2px rgba(0,0,0,.4); color-scheme:dark;}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{margin:0;text-wrap:balance;line-height:1.2}
+p{margin:0}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--brand2);outline-offset:2px;border-radius:4px}
+.num{font-variant-numeric:tabular-nums}
+.wrap{max-width:1320px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+/* header */
+.hero{background:linear-gradient(120deg,var(--wine) 0%,var(--wine2) 55%,#8E1B2B 100%);color:var(--onwine);margin-top:calc(-1 * env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 22px);padding-bottom:22px}
+.hero .wrap{display:flex;flex-direction:column;gap:10px}
+.eyebrow{font-family:var(--f-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--onwine2)}
+.hero h1{font-size:clamp(22px,3.2vw,34px);font-weight:800;letter-spacing:-.01em;max-width:30ch}
+.hero .sub{color:var(--onwine2);max-width:78ch;font-size:14px}
+.nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.nav a,.nav span{font-size:12px;font-weight:600;padding:6px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.28);color:var(--onwine);text-decoration:none;background:rgba(255,255,255,.06)}
+.nav a:hover{background:rgba(255,255,255,.16)}
+.nav .on{background:#fff;color:var(--wine);border-color:#fff}
+/* verdict */
+.verdict{display:grid;grid-template-columns:1.2fr 1fr;gap:12px;margin-top:-14px}
+@media(max-width:900px){.verdict{grid-template-columns:1fr;margin-top:12px}}
+.vcard{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;box-shadow:var(--shadow);display:flex;gap:14px;align-items:center;min-width:0}
+.vcard .lbl{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3)}
+.vcard .big{font-size:26px;font-weight:800;letter-spacing:-.02em}
+.vcard .txt{min-width:0;flex:1}
+.vcard .txt p{color:var(--ink2);font-size:12.5px;margin-top:2px}
+.pill{display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:13px;letter-spacing:.04em;padding:6px 14px;border-radius:999px;white-space:nowrap}
+.pill.BUY{background:var(--good-bg);color:var(--good)} .pill.HOLD{background:var(--warn-bg);color:var(--warn)} .pill.SELL{background:var(--bad-bg);color:var(--bad)}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.chip.good{background:var(--good-bg);color:var(--good)} .chip.warn{background:var(--warn-bg);color:var(--warn)} .chip.bad{background:var(--bad-bg);color:var(--bad)} .chip.info{background:var(--info-bg);color:var(--s-stress)} .chip.mute{background:var(--surface2);color:var(--ink2);border:1px solid var(--line)}
+/* grid */
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px;margin-top:14px}
+.c3{grid-column:span 3}.c4{grid-column:span 4}.c5{grid-column:span 5}.c6{grid-column:span 6}.c7{grid-column:span 7}.c8{grid-column:span 8}.c12{grid-column:span 12}
+@media(max-width:1000px){.c3{grid-column:span 6}.c4,.c5,.c6,.c7,.c8{grid-column:span 12}}
+@media(max-width:560px){.c3{grid-column:span 12}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;box-shadow:var(--shadow);min-width:0}
+.card h2{font-size:15px;font-weight:800;letter-spacing:-.005em}
+.card .plain{color:var(--ink2);font-size:12.5px;margin-top:3px;max-width:75ch}
+.card .src{font-family:var(--f-mono);font-size:10.5px;color:var(--ink3);margin-top:10px;line-height:1.5}
+.card header{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap;margin-bottom:10px}
+.sec{font-family:var(--f-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink3);margin:22px 0 -4px;display:flex;align-items:center;gap:10px}
+.sec::after{content:"";flex:1;height:1px;background:var(--line)}
+/* kpi */
+.kpi{display:flex;flex-direction:column;gap:2px;padding:14px 16px}
+.kpi .k{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3)}
+.kpi .v{font-size:25px;font-weight:800;letter-spacing:-.02em}
+.kpi .d{font-size:12px;color:var(--ink2)}
+.kpi .v small{font-size:13px;font-weight:600;color:var(--ink2)}
+.kgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:700px){.kgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.kgrid{grid-template-columns:1fr}}
+/* controls */
+.lab{display:grid;grid-template-columns:300px minmax(0,1fr);gap:16px;margin-top:14px;align-items:start}
+@media(max-width:1000px){.lab{grid-template-columns:1fr}}
+.rail{position:sticky;top:calc(env(safe-area-inset-top,0px) + 10px);display:flex;flex-direction:column;gap:12px;max-height:calc(100vh - 20px);overflow:auto}
+@media(max-width:1000px){.rail{position:static;max-height:none}}
+.ctl{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+.ctl label,.ctl .l{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;font-weight:700}
+.ctl .val{font-family:var(--f-mono);font-weight:600;color:var(--brand)}
+.ctl .hint{font-size:11.5px;color:var(--ink3);font-weight:400}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:22px;background:transparent;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:5px;border-radius:5px;background:linear-gradient(90deg,var(--brand) var(--p,50%),var(--line) var(--p,50%))}
+input[type=range]::-moz-range-track{height:5px;border-radius:5px;background:var(--line)}
+input[type=range]::-moz-range-progress{height:5px;border-radius:5px;background:var(--brand)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--surface);border:3px solid var(--brand);margin-top:-6.5px;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--surface);border:3px solid var(--brand)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{flex:1 1 auto;border:1px solid var(--line);background:var(--surface2);padding:7px 10px;border-radius:8px;font-size:12.5px;font-weight:700;cursor:pointer;color:var(--ink2);text-align:center}
+.seg button[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff}
+.seg button:hover{border-color:var(--brand)}
+.btn{border:1px solid var(--line);background:var(--surface2);padding:7px 12px;border-radius:8px;font-size:12.5px;font-weight:700;cursor:pointer;color:var(--ink)}
+.btn:hover{border-color:var(--brand);color:var(--brand)}
+.btn.pri{background:var(--brand);border-color:var(--brand);color:#fff}.btn.pri:hover{color:#fff;filter:brightness(1.08)}
+input[type=number]{width:100%;border:1px solid var(--line);background:var(--surface2);border-radius:8px;padding:7px 10px;font-family:var(--f-mono)}
+/* tables */
+.tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+.tbl th{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink3);text-align:left;font-weight:500;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl td{padding:7px 8px;border-bottom:1px solid var(--grid);vertical-align:top}
+.tbl td.r,.tbl th.r{text-align:right}
+.scroll{overflow-x:auto}
+/* svg */
+.chart{width:100%;min-height:60px}
+.chart svg{display:block;overflow:visible}
+.ax text,.lbl-t{font-family:var(--f-body);font-size:11px;fill:var(--ink2)}
+.ax .g{stroke:var(--grid);stroke-width:1}
+.ax .a{stroke:var(--line);stroke-width:1}
+.ax text.t{font-family:var(--f-mono);font-size:10.5px;fill:var(--ink3)}
+svg text{font-variant-numeric:tabular-nums}
+.tip{position:fixed;z-index:50;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:8px;padding:8px 10px;font-size:12px;max-width:260px;box-shadow:0 8px 24px rgba(0,0,0,.28);line-height:1.45}
+.tip b{font-weight:800}.tip .m{font-family:var(--f-mono);font-size:11px;opacity:.85}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--ink2);margin:6px 0 2px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-2px}
+.legend i.ln{height:3px;border-radius:2px;vertical-align:3px;width:18px}
+details.how{margin-top:8px;font-size:12.5px;color:var(--ink2)}
+details.how summary{cursor:pointer;font-weight:700;color:var(--brand)}
+details.how div{margin-top:6px;max-width:80ch}
+ul.clean{margin:8px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+ul.clean li{display:flex;gap:10px;font-size:13px;align-items:flex-start}
+ul.clean li>span{min-width:0}
+ul.clean li::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;margin-top:7px;background:var(--dot,var(--brand))}
+.twocol{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:760px){.twocol{grid-template-columns:1fr}}
+.note{background:var(--blush);border-radius:10px;padding:10px 12px;font-size:12.5px;color:var(--ink)}
+.note.warn{background:var(--warn-bg)}
+footer.foot{margin:26px 0 30px;color:var(--ink3);font-size:11.5px;display:flex;flex-direction:column;gap:6px}
+.pulse{animation:pulse .5s ease}
+@keyframes pulse{0%{transform:scale(1.04)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.halo{paint-order:stroke;stroke:var(--surface);stroke-width:4px;stroke-linejoin:round}
+
+</style>
+<style>
+:root{--g-secured:#9C1D26;--g-unsec:#2A7DB8;--g-rural:#C77A1E;--g-biz:#1B8A6B;--g-whole:#5A4FCF;--g-fcnr:#8C7C7F}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--g-secured:#E8707E;--g-unsec:#4FA3DD;--g-rural:#C9912E;--g-biz:#2DB48A;--g-whole:#9089EE;--g-fcnr:#A8989B}}
+:root[data-theme="dark"]{--g-secured:#E8707E;--g-unsec:#4FA3DD;--g-rural:#C9912E;--g-biz:#2DB48A;--g-whole:#9089EE;--g-fcnr:#A8989B}
+.gchip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface2);border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:700;cursor:pointer;color:var(--ink2)}
+.gchip i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.gchip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.stat{display:flex;flex-direction:column;gap:2px;padding:10px 12px;background:var(--surface2);border-radius:10px;border:1px solid var(--line)}
+.stat .k{font-family:var(--f-mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3)}
+.stat .v{font-size:18px;font-weight:800;letter-spacing:-.01em}
+.sgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:900px){.mini{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.mini{grid-template-columns:1fr}}
+.mc{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--surface2);cursor:pointer;min-width:0}
+.mc:hover{border-color:var(--brand)}
+.mc h4{font-size:13px;font-weight:800;display:flex;justify-content:space-between;gap:6px;align-items:center}
+.rwgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin-top:8px}
+.rwgrid label{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:12px;border:1px solid var(--line);border-radius:8px;padding:5px 8px;background:var(--surface2)}
+.rwgrid input{width:68px;padding:4px 6px}
+</style>
+<header class="hero"><div class="wrap">
+  <div class="eyebrow">IDFC FIRST Bank · Equity research · Dashboard 3 of 3</div>
+  <h1>Growth X-ray</h1>
+  <p class="sub">Where did ₹80,332 crore of new loans come from, how healthy is each book, and how much capital does each one use? Click any product to open it.</p>
+  <div class="nav" id="nav"></div>
+</div></header><div class="ezbox"><h2>Read this first: Where is the growth coming from, and is it safe?</h2><ul><li>The bank added <b>₹80,332 crore</b> of loans in a year (<b>30.1%</b>). Without FCNR(B)-backed loans, growth is <b>20.8%</b>.</li><li>Over half (<b>53%</b>) of the new money is FCNR(B)-backed and large-company lending: safer, but earns less.</li><li>Watch <b>home and property loans</b> (bad loans rising) and <b>credit cards</b> (more late payers).</li></ul><small>These numbers are for the starting settings. They do not change when you move the controls.</small><details><summary>What do these words mean?</summary><ul><li><b>Share price vs value:</b> Price is what the market charges today. Value is what our model thinks one share is worth.</li><li><b>ROE (return on equity):</b> Profit earned in a year on every ₹100 of shareholders’ money.</li><li><b>ROA (return on assets):</b> Profit on every ₹100 of loans and other assets.</li><li><b>Cost of equity (CoE):</b> The yearly return investors expect for taking the risk of owning the share.</li><li><b>CET1:</b> The bank’s own safety money, as a % of its risk-weighted loans.</li><li><b>RWA (risk-weighted assets):</b> Loans counted by how risky they are. Riskier loans need more safety money.</li><li><b>NIM:</b> Interest earned minus interest paid, per ₹100 of earning assets.</li><li><b>Cost-to-income:</b> Rupees spent to run the bank for every ₹100 it earns. Lower is better.</li><li><b>Credit cost:</b> Money set aside for loans that may not be repaid.</li><li><b>Gross / net NPA:</b> Bad loans before / after the money already set aside.</li><li><b>SMA-1, SMA-2:</b> Loans 31–90 days late. An early warning.</li><li><b>bps:</b> 100 bps = 1 percentage point.</li><li><b>FCNR(B)-backed loans:</b> Loans fully backed by foreign-currency deposits. Very safe, but they earn little.</li><li><b>P/B:</b> Share price divided by the bank’s net worth per share.</li><li><b>Beta:</b> How sharply the share moves compared with the whole market.</li><li><b>HHI:</b> Shows if loans are bunched in a few areas. Lower means better spread.</li></ul></details><button type="button" class="ezbtn" onclick="document.body.classList.toggle('showsrc')">Show / hide data sources</button></div>
+<div class="wrap">
+  <div class="kgrid" id="kpis" style="margin-top:14px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr))"></div>
+  <section class="card" style="margin-top:14px"><div style="display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between;align-items:center"><div><div class="ctl" style="margin:0"><div class="l">Show product group</div></div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px" id="groups"></div></div><div><div class="ctl" style="margin:0"><div class="l">Rank products by</div></div><div class="seg" id="metric" style="margin-top:6px"></div></div></div></section>
+  <div class="grid">
+    <section class="card c7"><header><div><h2 id="bar-title">Where the new loans came from</h2><p class="ez"><b>In simple words:</b> Which loan types grew the most. Longer bar means more.</p><p class="plain" id="bar-plain"></p></div></header><div class="chart" id="ch-bar"></div><p class="src">Excel › Hist_Loans (Q2 FY27 investor presentation pp. 28–31, gross of IBPC). Sep-26 vs Sep-25. Colour shows the product group; names are on each row.</p><p class="ez"><b>Key takeaway:</b> FCNR(B) and large-company loans added the most.</p></section>
+    <section class="card c5" id="detail"></section>
+  </div>
+  <div class="sec">How the bank has changed</div>
+  <div class="grid">
+    <section class="card c6"><header><div><h2>The loan mix is now balanced</h2><p class="ez"><b>In simple words:</b> The bank used to lend mostly to large borrowers. Now it is spread out.</p><p class="plain">Share of the loan book by group at the 2018 merger, a year ago, and now.</p></div></header><div class="chart" id="ch-mix"></div><div class="legend" id="lg-groups"></div><p class="src">Excel › Hist_Loans columns Dec-18, Sep-25, Sep-26. The deck's 86% wholesale share is for Sep-18, before the merger; the Dec-18 column here is after it.</p><p class="ez"><b>Key takeaway:</b> The bank depends much less on large borrowers than in 2018.</p></section>
+    <section class="card c6"><header><div><h2>How many loans are still new?</h2><p class="ez"><b>In simple words:</b> Fast-growing loans are new, so we do not yet know how many will go unpaid.</p><p class="plain">Faster-growing lines have usually had less time to show their losses. Move the line to see how much of the book sits above it.</p></div></header>
+      <div class="ctl"><label for="thr"><span>Count a line as fast-growing above</span><span class="val" id="thr-v"></span></label><input type="range" id="thr" min="0.10" max="0.40" step="0.01" value="0.25"></div>
+      <label style="display:flex;gap:8px;align-items:center;font-size:12.5px;margin-top:8px"><input type="checkbox" id="exf" checked style="accent-color:var(--brand)"> Leave out FCNR(B)-backed loans (fully backed by customer deposits)</label>
+      <div id="season"></div><p class="src">Growth is a proxy for age: the bank does not disclose book vintage by product.</p><p class="ez"><b>Key takeaway:</b> About half are in fast-growing lines that are not yet tested in bad times.</p></section>
+  </div>
+  <div class="sec">Quality and early warnings</div>
+  <div class="grid">
+    <section class="card c7"><header><div><h2>Is fast growth hurting loan quality?</h2><p class="ez"><b>In simple words:</b> Top right is best: growing fast while bad loans fall.</p><p class="plain">Each bubble is a loan book (size = loans outstanding). Up means bad-loan ratios improved over 12 months; right means faster growth. The best place to be is top right.</p></div></header><div class="chart" id="ch-mat"></div><p class="src">Excel › Segments and AssetQuality (gross NPA, Sep-25 to Sep-26). Only six lines disclose NPAs; "Business and MSME" combines business banking, CV and CE financing and small-business term loans. Microfinance (+522 bps) is off the scale.</p><p class="ez"><b>Key takeaway:</b> Consumer and microfinance improved; home loans got slightly worse.</p></section>
+    <section class="card c5"><header><div><h2>Which growth uses the most safety money?</h2><p class="ez"><b>In simple words:</b> Some loans use up more of the bank’s safety money than others.</p><p class="plain">Share of the loan increase against share of risk-weighted assets (RWA) added, by group. Low-risk lending grows loans faster than it uses capital.</p></div></header><div class="chart" id="ch-cap"></div><div id="cap-note"></div>
+      <details class="how"><summary>Edit the risk weights (illustrative)</summary><div>The bank does not publish risk weights by product. Defaults follow RBI standardised-approach weights (for example 125% for consumer credit, 150% for cards, 100% for corporate and 0% for deposit-backed loans) and are only a guide. Change them to test the picture.<div class="rwgrid" id="rwgrid"></div><div class="note" style="margin-top:8px" id="rwcheck"></div><button class="btn" id="rwreset" style="margin-top:8px">Reset weights</button></div></details>
+      <p class="src">Reported RWA: Excel › Capital (Sep-25 ₹3,03,084 cr, Sep-26 ₹3,72,587 cr). Loan-level RWA here is a dashboard estimate.</p><p class="ez"><b>Key takeaway:</b> Safer loans let the bank grow while using less of it.</p></section>
+    <section class="card c12"><header><div><h2>Early warning signs</h2><p class="ez"><b>In simple words:</b> Rising lines mean more people are falling behind on repayment.</p><p class="plain">Gross NPA (line) and early-stress accounts (SMA-1 and SMA-2, which lead gross NPA by one to three quarters) for the six lines that disclose them. Click a panel to open the product.</p></div><div class="legend" style="margin:0"><span><i class="ln" style="background:var(--s-base)"></i>Gross NPA, Sep-25 to Sep-26</span></div></header><div class="mini" id="mini"></div><p class="src">Excel › AssetQuality sections A–C (Q2 FY27 presentation pp. 36–40). Flags: gross NPA up 10 bps or more over 12 months = rising; down 10 bps or more = improving; early stress up in the latest quarter is marked separately.</p><p class="ez"><b>Key takeaway:</b> Keep watching home loans and credit cards.</p></section>
+  </div>
+  <div class="sec">What it means</div>
+  <div class="grid">
+    <section class="card c4"><h2>What the data supports</h2><p class="ez"><b>In simple words:</b> The good news.</p><ul class="clean" style="--dot:var(--good)" id="v-good"></ul></section>
+    <section class="card c4"><h2>What to keep an eye on</h2><p class="ez"><b>In simple words:</b> The risks.</p><ul class="clean" style="--dot:var(--warn)" id="v-watch"></ul></section>
+    <section class="card c4"><h2>What we cannot see yet</h2><p class="ez"><b>In simple words:</b> Information the bank does not share.</p><ul class="clean" style="--dot:var(--s-stress)" id="v-ask"></ul></section>
+  </div>
+</div>
+
+<script>
+/* IDFC FIRST Bank – Growth vs Risk model engine.
+   Line-by-line port of the Excel 'Engine' sheet (Base/Bull/Bear/Stress blocks share one formula set). */
+const ENG = (function () {
+  const INP = {
+    price: 86.8, shares: 862.28, bvps: 57.34,
+    loansMar: 290278, loansSep: 346913, fcnr: 24885,
+    taMar: 399780, taSep: 470548, nwMar: 47352, nwSep: 49445,
+    cet1Sep: 48410, t2: 6232, rwaSep: 372587, h1pat: 2120,
+    tax: 0.25, eaShare: 0.965, loanShare: 0.73, feeAssets: 0.0206,
+    target: 0.12, rf: 0.0738, beta: 1.2, erp: 0.05, g: 0.06, haircut: 0.005, roll: 0.1863
+  };
+  INP.rwDens = INP.rwaSep / (INP.loansSep - INP.fcnr);          // 1.157
+  INP.coe = INP.rf + INP.beta * INP.erp;                         // 13.38%
+  const YEARS = ['FY27E', 'FY28E', 'FY29E', 'FY30E', 'FY31E'];
+  const PATHS = {
+    base:   { g: [.20, .19, .18, .17, .16], nim: [.0575, .058, .0575, .057, .057], ci: [.699, .66, .635, .61, .59],  cc: [.015, .0155, .016, .0165, .017] },
+    bull:   { g: [.22, .21, .20, .19, .18], nim: [.058, .058, .058, .058, .058],   ci: [.695, .65, .61, .58, .555],  cc: [.0145, .014, .014, .0145, .015] },
+    bear:   { g: [.20, .14, .12, .12, .12], nim: [.0565, .0555, .0545, .0545, .0545], ci: [.705, .69, .675, .66, .65], cc: [.018, .024, .025, .022, .02] },
+    stress: { g: [.15, .06, .08, .10, .10], nim: [.0555, .053, .053, .054, .054],  ci: [.71, .705, .69, .67, .65],   cc: [.022, .032, .03, .025, .022] }
+  };
+  const PROB = { bull: .20, base: .45, bear: .25, stress: .10 };
+  const avg2 = (a, b) => (a + b) / 2;
+
+  function run(path, o) {
+    o = Object.assign({}, INP, o || {});
+    const coe = o.coe;
+    const n = 5, r = { years: YEARS };
+    const A = k => new Array(n).fill(0);
+    ['core','total','avgL','ta','avgTA','nii','fee','inc','opex','ppop','prov','pbt','taxv','pat','nw','cet1','rwa','cet1r','crar','roa','roe','req','surplus','raise','fcfe','df','pv','roeReq','bvps','eps','selfFund','rwaGrowth'].forEach(k => r[k] = A());
+    let prevCore = o.loansMar, prevTotal = o.loansMar, prevTA = o.taMar;
+    for (let i = 0; i < n; i++) {
+      r.core[i] = prevCore * (1 + path.g[i]);
+      r.total[i] = r.core[i] + o.fcnr;
+      r.avgL[i] = avg2(prevTotal, r.total[i]);
+      r.ta[i] = r.total[i] / o.loanShare;
+      r.avgTA[i] = avg2(prevTA, r.ta[i]);
+      r.nii[i] = path.nim[i] * r.avgTA[i] * o.eaShare;
+      r.fee[i] = o.feeAssets * r.avgTA[i];
+      r.inc[i] = r.nii[i] + r.fee[i];
+      r.opex[i] = path.ci[i] * r.inc[i];
+      r.ppop[i] = r.inc[i] - r.opex[i];
+      r.prov[i] = path.cc[i] * r.avgL[i];
+      r.pbt[i] = r.ppop[i] - r.prov[i];
+      r.taxv[i] = Math.max(0, r.pbt[i]) * o.tax;
+      r.pat[i] = r.pbt[i] - r.taxv[i];
+      const retained = i === 0 ? (r.pat[0] - o.h1pat) : r.pat[i];
+      r.nw[i] = (i === 0 ? o.nwSep : r.nw[i - 1]) + retained;
+      r.cet1[i] = (i === 0 ? o.cet1Sep : r.cet1[i - 1]) + retained;
+      r.rwa[i] = o.rwDens * r.core[i];
+      r.cet1r[i] = r.cet1[i] / r.rwa[i];
+      r.crar[i] = (r.cet1[i] + o.t2) / r.rwa[i];
+      r.roa[i] = r.pat[i] / r.avgTA[i];
+      r.roe[i] = r.pat[i] / avg2(i === 0 ? o.nwMar : r.nw[i - 1], r.nw[i]);
+      r.bvps[i] = r.nw[i] / o.shares;
+      r.eps[i] = r.pat[i] / o.shares;
+      r.req[i] = o.target * r.rwa[i];
+      r.surplus[i] = r.cet1[i] - r.req[i];
+      r.raise[i] = Math.max(0, -Math.min(...r.surplus.slice(0, i + 1)));
+      const prevReq = i === 0 ? o.target * o.rwaSep : r.req[i - 1];
+      r.fcfe[i] = (i === 0 ? r.pat[0] - o.h1pat : r.pat[i]) - (r.req[i] - prevReq);
+      r.df[i] = 1 / Math.pow(1 + coe, 0.5 + i);
+      r.pv[i] = r.fcfe[i] * r.df[i];
+      r.roeReq[i] = r.pat[i] / avg2(prevReq, r.req[i]);
+      const prevRWA = i === 0 ? o.rwaSep : r.rwa[i - 1];
+      r.rwaGrowth[i] = r.rwa[i] / prevRWA - 1;                       // dashboard addition
+      r.selfFund[i] = (i === 0 ? r.pat[0] - o.h1pat : r.pat[i]) / (o.target * prevRWA) * (i === 0 ? 2 : 1); // dashboard addition (annualised for FY27 H2)
+      prevCore = r.core[i]; prevTotal = r.total[i]; prevTA = r.ta[i];
+    }
+    r.excess0 = o.cet1Sep - o.target * o.rwaSep;
+    r.sumPV = r.pv.reduce((a, b) => a + b, 0);
+    r.termROE = Math.max(0, r.roeReq[4] - o.haircut);
+    r.TV = r.req[4] * (r.termROE - o.g) / (coe - o.g);
+    r.pvTV = r.TV * r.df[4];
+    r.eqVal = r.excess0 + r.sumPV + r.pvTV;
+    r.valSep = Math.max(0, r.eqVal) / o.shares;
+    r.fcfeValue = r.valSep * Math.pow(1 + coe, o.roll);
+    r.floor = o.bvps * Math.max(0, r.roe[4] - o.haircut) / coe * Math.pow(1 + coe, o.roll);
+    r.value = Math.max(r.fcfeValue, r.floor);
+    r.floorBinds = r.floor > r.fcfeValue;
+    r.upside = r.value / o.price - 1;
+    r.raiseFY31 = r.raise[4];
+    r.o = o;
+    return r;
+  }
+  const shift = (p, d) => ({
+    g: p.g.map(x => x + (d.g || 0)), nim: p.nim.map(x => x + (d.nim || 0)),
+    ci: p.ci.map(x => x + (d.ci || 0)), cc: p.cc.map(x => x + (d.cc || 0))
+  });
+  const mix = (pa, pb, keys) => { const o = { g: pa.g, nim: pa.nim, ci: pa.ci, cc: pa.cc }; keys.forEach(k => o[k] = pb[k]); return o; };
+  function weighted(o, d) {
+    let v = 0, raise = 0; const out = {};
+    for (const k of Object.keys(PATHS)) { const r = run(shift(PATHS[k], d || {}), o); out[k] = r; v += PROB[k] * r.value; raise += PROB[k] * r.raiseFY31; }
+    return { value: v, raise, runs: out };
+  }
+  const call = (value, price) => { const u = value / price - 1; return u >= .15 ? 'BUY' : u <= -.15 ? 'SELL' : 'HOLD'; };
+  /* reverse DCF: terminal ROE on required equity that makes the FCFE value equal the price (Excel Sensitivity Grid 3) */
+  function impliedROE(r, price) {
+    const o = r.o, coe = o.coe;
+    const eq = price / Math.pow(1 + coe, o.roll) * o.shares;
+    const pvf = r.sumPV;
+    return o.g + (eq - r.excess0 - pvf) * (coe - o.g) / (r.req[4] * r.df[4]);
+  }
+  /* Excel Sensitivity Grid 1: value/share for CoE x terminal ROE, using the Base cash flows */
+  function gridValue(r, coe, roe) {
+    const o = r.o; let pv = 0;
+    for (let i = 0; i < 5; i++) pv += r.fcfe[i] / Math.pow(1 + coe, 0.5 + i);
+    const tv = r.req[4] * (roe - o.g) / (coe - o.g) / Math.pow(1 + coe, 4.5);
+    return (r.excess0 + pv + tv) / o.shares * Math.pow(1 + coe, o.roll);
+  }
+  function solve(f, lo, hi, target) { // monotone bisection
+    let flo = f(lo) - target, fhi = f(hi) - target; if (flo * fhi > 0) return null;
+    for (let k = 0; k < 60; k++) { const m = (lo + hi) / 2, fm = f(m) - target; if (flo * fm <= 0) { hi = m; fhi = fm; } else { lo = m; flo = fm; } }
+    return (lo + hi) / 2;
+  }
+  return { INP, YEARS, PATHS, PROB, run, shift, mix, weighted, call, impliedROE, gridValue, solve };
+})();
+
+
+/* shared helpers: formatting, tooltip, responsive svg mounting, scales, generic charts */
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const N = v => Math.round(v).toLocaleString('en-IN');
+const N1 = v => v.toLocaleString('en-IN', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const P = (v, d = 1) => (v * 100).toFixed(d) + '%';
+const R = (v, d = 1) => '₹' + v.toFixed(d);
+const CR = v => (v < 0 ? '−₹' + N(-v) : '₹' + N(v)) + ' cr';
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const LINKS = { d1: 'https://claude.ai/artifact/QDHHuk4sHE3VaGmYtkDQVS', d2: 'https://claude.ai/artifact/KwsTQV7orLYLsoqvCDaEid', d3: 'https://claude.ai/artifact/R2pDjbygWxcpRvvTpJkXNc' };
+const NAV = [['d1', 'Growth Funding Lab'], ['d2', 'What You Must Believe'], ['d3', 'Growth X-ray']];
+function nav(cur) {
+  $('#nav').innerHTML = NAV.map(([k, t]) => k === cur ? `<span class="on" aria-current="page">${t}</span>` : (LINKS[k] ? `<a href="${LINKS[k]}" target="_blank" rel="noopener">${t}</a>` : `<span>${t}</span>`)).join('');
+}
+/* tooltip */
+const tip = document.createElement('div'); tip.className = 'tip'; tip.hidden = true; document.body.appendChild(tip);
+function showTip(html, x, y) {
+  tip.innerHTML = html; tip.hidden = false;
+  const w = tip.offsetWidth, h = tip.offsetHeight; let L = x + 14, T = y + 14;
+  if (L + w > innerWidth - 8) L = x - w - 14; if (T + h > innerHeight - 8) T = y - h - 14;
+  tip.style.left = Math.max(6, L) + 'px'; tip.style.top = Math.max(6, T) + 'px';
+}
+document.addEventListener('pointermove', e => { const t = e.target.closest && e.target.closest('[data-tip]'); if (t) showTip(t.getAttribute('data-tip'), e.clientX, e.clientY); else if (!e.target.closest || !e.target.closest('[data-hover]')) tip.hidden = true; });
+document.addEventListener('pointerdown', e => { const t = e.target.closest && e.target.closest('[data-tip]'); if (t) showTip(t.getAttribute('data-tip'), e.clientX, e.clientY); else if (!e.target.closest('[data-hover]')) tip.hidden = true; });
+document.addEventListener('scroll', () => { tip.hidden = true; }, { passive: true });
+/* responsive svg */
+function mount(el, draw, after) {
+  const go = () => { el._w = el.clientWidth; el.innerHTML = draw(Math.max(260, el.clientWidth)); if (after) after(el, Math.max(260, el.clientWidth)); };
+  go(); const ro = new ResizeObserver(() => { if (Math.abs((el._w || 0) - el.clientWidth) > 2) go(); }); ro.observe(el); el._go = go; return go;
+}
+const lin = (d0, d1, r0, r1) => { const f = v => r0 + (v - d0) * (r1 - r0) / ((d1 - d0) || 1); f.inv = p => d0 + (p - r0) * (d1 - d0) / ((r1 - r0) || 1); return f; };
+function ticks(min, max, n = 5) {
+  const span = max - min, step0 = span / n, mag = Math.pow(10, Math.floor(Math.log10(step0))), nf = step0 / mag;
+  const step = (nf < 1.5 ? 1 : nf < 3 ? 2 : nf < 7 ? 5 : 10) * mag; const out = [];
+  for (let v = Math.ceil(min / step - 1e-9) * step; v <= max + 1e-9; v += step) out.push(+v.toFixed(10)); return out;
+}
+const svg = (w, h, inner, extra = '') => `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" ${extra}>${inner}</svg>`;
+/* generic line chart with crosshair; cfgIn may be an object or a function returning one (live data) */
+function lineChart(el, cfgIn) {
+  const getCfg = () => typeof cfgIn === 'function' ? cfgIn() : cfgIn;
+  const draw = w => {
+    const cfg = getCfg(), H = cfg.height || 280, m = Object.assign({ l: 46, r: 92, t: 14, b: 30 }, cfg.m || {});
+    const iw = w - m.l - m.r, ih = H - m.t - m.b, n = cfg.x.length;
+    const xs = lin(0, n - 1, m.l, m.l + iw), ys = lin(cfg.yMin, cfg.yMax, m.t + ih, m.t);
+    let s = '<g class="ax">';
+    ticks(cfg.yMin, cfg.yMax, cfg.yTicks || 5).forEach(t => { s += `<line class="g" x1="${m.l}" x2="${m.l + iw}" y1="${ys(t)}" y2="${ys(t)}"/><text x="${m.l - 8}" y="${ys(t) + 4}" text-anchor="end" class="t">${cfg.yFmt(t)}</text>`; });
+    cfg.x.forEach((lab, i) => { s += `<text x="${xs(i)}" y="${H - 8}" text-anchor="middle" class="t">${lab}</text>`; });
+    s += '</g>';
+    (cfg.bands || []).forEach(b => { s += `<rect x="${m.l}" y="${ys(b.to)}" width="${iw}" height="${ys(b.from) - ys(b.to)}" fill="${b.fill}" opacity="${b.op || .5}"/>`; });
+    (cfg.refs || []).forEach(rf => { s += `<line x1="${m.l}" x2="${m.l + iw}" y1="${ys(rf.y)}" y2="${ys(rf.y)}" stroke="${rf.color || 'var(--ink3)'}" stroke-dasharray="5 4" stroke-width="1.3"/><text x="${m.l + 6}" y="${ys(rf.y) - 5}" class="lbl-t" style="fill:${rf.color || 'var(--ink2)'};font-weight:600">${rf.label}</text>`; });
+    cfg.series.forEach(se => {
+      const pts = se.values.map((v, i) => v == null ? null : [xs(i), ys(v)]).filter(Boolean);
+      if (se.area) s += `<path d="M${pts[0][0]},${ys(cfg.yMin)} L${pts.map(p => p.join(',')).join(' L')} L${pts[pts.length - 1][0]},${ys(cfg.yMin)}Z" fill="${se.color}" opacity=".10"/>`;
+      s += `<path d="M${pts.map(p => p.join(',')).join(' L')}" fill="none" stroke="${se.color}" stroke-width="${se.w || 2}" ${se.dash ? `stroke-dasharray="${se.dash}"` : ''} opacity="${se.op || 1}" stroke-linejoin="round" stroke-linecap="round"/>`;
+      if (!se.noDots) pts.forEach(p => s += `<circle cx="${p[0]}" cy="${p[1]}" r="${se.w > 2 ? 4 : 2.5}" fill="${se.color}" stroke="var(--surface)" stroke-width="2" opacity="${se.op || 1}"/>`);
+    });
+    const labs = cfg.series.filter(se => se.label && se.values[se.values.length - 1] != null).map(se => ({ se, y: ys(se.values[se.values.length - 1]) })).sort((a, b) => a.y - b.y);
+    for (let i = 1; i < labs.length; i++) if (labs[i].y - labs[i - 1].y < 13) labs[i].y = labs[i - 1].y + 13;
+    labs.forEach(l => s += `<text x="${xs(n - 1) + 10}" y="${l.y + 4}" class="lbl-t" style="fill:${l.se.color};font-weight:700">${l.se.label}</text>`);
+    s += `<line id="cx" x1="0" x2="0" y1="${m.t}" y2="${m.t + ih}" stroke="var(--ink3)" stroke-dasharray="3 3" visibility="hidden"/><rect data-hover="1" id="ov" x="${m.l - 10}" y="${m.t}" width="${iw + 20}" height="${ih}" fill="transparent" style="cursor:crosshair"/>`;
+    el._geom = { xs, n, m, iw }; el._cfg = cfg;
+    return svg(w, H, s, `aria-label="${esc(cfg.aria || 'line chart')}"`);
+  };
+  mount(el, draw, () => {
+    const ov = $('#ov', el), cx = $('#cx', el); if (!ov) return;
+    const mv = e => { const r = ov.getBoundingClientRect(); const g = el._geom; const x = e.clientX - r.left + (g.m.l - 10); const i = clamp(Math.round((x - g.m.l) / g.iw * (g.n - 1)), 0, g.n - 1); cx.setAttribute('x1', g.xs(i)); cx.setAttribute('x2', g.xs(i)); cx.setAttribute('visibility', 'visible'); showTip(el._cfg.tip(i), e.clientX, e.clientY); };
+    ov.addEventListener('pointermove', mv); ov.addEventListener('pointerdown', mv);
+    ov.addEventListener('pointerleave', () => { cx.setAttribute('visibility', 'hidden'); tip.hidden = true; });
+  });
+}
+/* waterfall: items [{label,value,total?,color?,tip?}]; items and options may be functions for live data */
+function waterfall(el, itemsIn, oIn = {}) {
+  const getI = () => typeof itemsIn === 'function' ? itemsIn() : itemsIn, getO = () => typeof oIn === 'function' ? oIn() : oIn;
+  mount(el, w => {
+    const items = getI(), o = getO(), H = o.height || 280, m = { l: 48, r: 10, t: 22, b: o.bottom || 54 };
+    const iw = w - m.l - m.r, ih = H - m.t - m.b; let run = 0; const bars = [];
+    items.forEach(it => { if (it.total) { bars.push({ ...it, a: 0, b: it.value }); run = it.value; } else { bars.push({ ...it, a: run, b: run + it.value }); run += it.value; } });
+    const lo = Math.min(0, ...bars.map(b => Math.min(b.a, b.b))), hi = Math.max(...bars.map(b => Math.max(b.a, b.b)), o.ref || 0) * 1.1;
+    const ys = lin(lo, hi, m.t + ih, m.t), bw = iw / bars.length, bwid = Math.min(54, bw * .62);
+    let s = '<g class="ax">'; ticks(lo, hi, 5).forEach(t => s += `<line class="g" x1="${m.l}" x2="${m.l + iw}" y1="${ys(t)}" y2="${ys(t)}"/><text x="${m.l - 8}" y="${ys(t) + 4}" text-anchor="end" class="t">${o.yFmt ? o.yFmt(t) : t}</text>`); s += '</g>';
+    bars.forEach((b, i) => {
+      const x = m.l + i * bw + (bw - bwid) / 2, y0 = ys(Math.max(b.a, b.b)), hh = Math.max(2, Math.abs(ys(b.a) - ys(b.b)));
+      const col = b.color || (b.total ? 'var(--s-neutral)' : b.value >= 0 ? 'var(--s-bull)' : 'var(--s-bear)');
+      s += `<rect x="${x}" y="${y0}" width="${bwid}" height="${hh}" rx="3" fill="${col}" data-tip="${esc(b.tip || (b.label + ': ' + (o.vFmt ? o.vFmt(b.value) : b.value)))}"/>`;
+      if (i < bars.length - 1) s += `<line x1="${x + bwid}" x2="${x + bw}" y1="${ys(b.b)}" y2="${ys(b.b)}" stroke="var(--ink3)" stroke-dasharray="2 3"/>`;
+      s += `<text x="${x + bwid / 2}" y="${y0 - 6}" text-anchor="middle" class="lbl-t" style="font-weight:700;fill:var(--ink)">${(!b.total && b.value > 0 ? '+' : '') + (o.vFmt ? o.vFmt(b.value) : b.value)}</text>`;
+      const words = b.label.split(' '); let lines = [], cur = ''; words.forEach(wd => { if ((cur + ' ' + wd).trim().length > Math.max(9, bw / 6.2)) { lines.push(cur); cur = wd; } else cur = (cur + ' ' + wd).trim(); }); lines.push(cur);
+      lines.forEach((ln, k) => s += `<text x="${x + bwid / 2}" y="${m.t + ih + 16 + k * 13}" text-anchor="middle" class="lbl-t">${esc(ln)}</text>`);
+    });
+    if (o.ref) s += `<line x1="${m.l}" x2="${m.l + iw}" y1="${ys(o.ref)}" y2="${ys(o.ref)}" stroke="var(--ink)" stroke-width="1.4" stroke-dasharray="6 4"/><text x="${m.l + 4}" y="${ys(o.ref) - 6}" class="lbl-t" style="font-weight:700;fill:var(--ink)">${esc(o.refLabel || '')}</text>`;
+    return svg(w, H, s, `aria-label="${esc(o.aria || 'waterfall chart')}"`);
+  });
+}
+function gauge(pct, colorVar = 'var(--brand)') { return `<div style="height:8px;border-radius:8px;background:var(--line);overflow:hidden"><div style="width:${clamp(pct, 0, 1) * 100}%;height:100%;background:${colorVar}"></div></div>`; }
+function setRangeFill(inp) { const p = (inp.value - inp.min) / (inp.max - inp.min) * 100; inp.style.setProperty('--p', p + '%'); }
+const FOOT = `<footer class="foot wrap"><div>Case-competition analysis by Team VAJRA for Finvent 2027 (Shaastra, IIT Madras). Not investment advice. Figures are from IDFC FIRST Bank's Q2 FY27 investor presentation (24-Oct-26), earnings calls and RBI releases, as compiled in the team's Growth-vs-Risk Excel model. Bear and Stress cases are hypothetical, not forecasts.</div><div>Colours are inspired by the bank's maroon and red identity. This page is an independent student analysis and is not published or endorsed by IDFC FIRST Bank.</div></footer>`;
+
+const GRP = { secured: ['Retail secured', 'var(--g-secured)'], unsec: ['Retail unsecured', 'var(--g-unsec)'], rural: ['Rural and microfinance', 'var(--g-rural)'], biz: ['Business and MSME', 'var(--g-biz)'], whole: ['Wholesale', 'var(--g-whole)'], fcnr: ['FCNR(B)-backed', 'var(--g-fcnr)'] };
+const GK = Object.keys(GRP);
+const RWA = { s25: 303084, s26: 372587 };
+const PR = [
+  ['mort', 'Mortgages (home loans and LAP)', 'Mortgages', 'secured', 12462, 59068, 62480, 64211, 'mort', .50, 'Largest book. Gross NPA has crept up from 1.27% to 1.54% as loans season, and growth is the slowest of the major lines.'],
+  ['veh', 'Vehicle loans', 'Vehicle loans', 'secured', 5281, 30246, 34144, 35464, 'veh', 1.0, 'Steady: gross NPA about 1.7%, early stress about 0.8%.'],
+  ['gold', 'Gold loans', 'Gold loans', 'secured', 0, 2668, 4892, 5850, null, 1.0, 'Secured and small, growing 119% from a low base.'],
+  ['cons', 'Consumer loans (personal, consumer durable, digital)', 'Consumer loans', 'unsec', 8260, 48159, 57834, 60324, 'cons', 1.25, 'Largest unsecured pool and the biggest source of new rupees among retail lines. Gross NPA fell from 1.81% to 1.15% while the book grew 25%.'],
+  ['card', 'Credit cards', 'Credit cards', 'unsec', 0, 8638, 9580, 9875, 'card', 1.5, 'Gross NPA improved, but early-stress accounts rose again last quarter (1.35% to 1.49%).'],
+  ['edu', 'Education loans', 'Education', 'unsec', 0, 3565, 3630, 3783, null, 1.0, 'Small and slow-growing.'],
+  ['roth', 'Retail, others', 'Retail others', 'unsec', 874, 3909, 6633, 7221, null, 1.0, 'Small base, fast growth (+85%).'],
+  ['rur', 'Rural finance (excluding microfinance)', 'Rural (ex-MFI)', 'rural', 343, 16236, 17729, 18423, null, 1.0, 'Exposed to the monsoon and drought risk management has flagged.'],
+  ['mfi', 'Microfinance (JLG)', 'Microfinance', 'rural', 4336, 7306, 6698, 6825, 'mfi', 1.0, 'The cycle has worked through: gross NPA 7.76% to 2.54%, 97% credit-guarantee covered. The book shrank.'],
+  ['bb', 'Business banking (working capital)', 'Business banking', 'biz', 1019, 10934, 12961, 14381, 'msme', 1.0, 'Growing 31%. Asset quality is disclosed only for MSME as a whole.'],
+  ['cv', 'CV and CE financing', 'CV and CE', 'biz', 788, 8621, 10614, 11062, 'msme', 1.0, 'Growing 28%. Asset quality is disclosed only for MSME as a whole.'],
+  ['sb', 'Small-business term loans', 'Small-biz term', 'biz', 3565, 14556, 13924, 14295, 'msme', .75, 'Flat to slightly down (−1.8%).'],
+  ['whole', 'Wholesale loans (including credit substitutes)', 'Wholesale', 'whole', 67733, 52673, 64252, 70312, null, 1.0, 'Up 33% in a year. 76% rated A and above; top-20 borrowers are 5% of exposure. Wholesale gross NPA about 1.46%. Yield and cost are not disclosed.'],
+  ['fcnr', 'FCNR(B)-backed loans', 'FCNR(B)-backed', 'fcnr', 0, 0, 0, 24885, null, 0, 'New in this period. Lent against customers\' own foreign-currency deposits, so credit risk is very low, and so is the spread. It lifts headline growth and trims NIM.']
+].map(a => ({ id: a[0], n: a[1], s: a[2], g: a[3], d18: a[4], s25: a[5], j26: a[6], s26: a[7], aq: a[8], rw0: a[9], rw: a[9], note: a[10] }));
+const AQ = {
+  mort: { n: 'Mortgages', g: [1.27, 1.38, 1.42, 1.51, 1.54], nn: [.72, .77, .74, .74, .74], sma: [.54, .54, .56, .56, .59] },
+  veh: { n: 'Vehicles', g: [1.72, 1.61, 1.63, 1.74, 1.68], nn: [.80, .76, .69, .67, .65], sma: [.96, .87, .80, .83, .82] },
+  msme: { n: 'Business and MSME', g: [1.35, 1.39, 1.35, 1.27, 1.22], nn: [.57, .64, .59, .50, .48], sma: [1.27, 1.26, 1.07, 1.04, 1.00] },
+  cons: { n: 'Consumer loans', g: [1.81, 1.45, 1.30, 1.14, 1.15], nn: [.47, .44, .39, .34, .34], sma: [.83, .74, .70, .71, .66] },
+  card: { n: 'Credit cards', g: [1.99, 1.98, 1.78, 1.46, 1.49], nn: [.56, .58, .44, .40, .42], sma: [1.50, 1.69, 1.32, 1.35, 1.49] },
+  mfi: { n: 'Microfinance', g: [7.76, 5.00, 4.72, 3.61, 2.54], nn: [1.49, 1.14, .80, .47, .40], sma: [1.76, 1.49, .79, .71, .60] }
+};
+const QL = ['Sep-25', 'Dec-25', 'Mar-26', 'Jun-26', 'Sep-26'];
+const T25 = PR.reduce((a, p) => a + p.s25, 0), T26 = PR.reduce((a, p) => a + p.s26, 0), TI = T26 - T25, T18 = PR.reduce((a, p) => a + p.d18, 0);
+PR.forEach(p => { p.inc = p.s26 - p.s25; p.yoy = p.s25 > 0 ? p.s26 / p.s25 - 1 : null; p.shareInc = p.inc / TI; p.mix26 = p.s26 / T26; p.mix25 = p.s25 / T25; p.mix18 = p.d18 / T18; });
+const S = { group: 'all', metric: 'inc', sel: 'mort', thr: .25, exf: true };
+const byId = id => PR.find(p => p.id === id);
+const rwaAdded = p => p.s26 * p.rw - p.s25 * p.rw;
+const totalRwaAdded = () => PR.reduce((a, p) => a + rwaAdded(p), 0);
+const METRICS = { inc: ['₹ crore added', p => p.inc, v => CR(v)], share: ['Share of the increase', p => p.shareInc, v => P(v, 1)], yoy: ['Growth rate', p => p.yoy == null ? 1e9 : p.yoy, v => v >= 1e8 ? 'new' : P(v, 0)], rwa: ['Capital used (RWA added)', p => rwaAdded(p), v => CR(v)] };
+const gOf = id => PR.find(p => p.id === id).g;
+/* KPIs */
+(function () {
+  const fw = PR.filter(p => p.g === 'fcnr' || p.g === 'whole').reduce((a, p) => a + p.inc, 0) / TI, hhi = PR.reduce((a, p) => a + (p.mix26 * 100) ** 2, 0), hhi25 = PR.reduce((a, p) => a + (p.mix25 * 100) ** 2, 0), fc = byId('fcnr').s26;
+  const wh = byId('whole').mix26, ret = 1 - wh - byId('fcnr').mix26;
+  $('#kpis').innerHTML = [
+    ['Loans added in 12 months', CR(TI), `book ${CR(T26)} · +${P(T26 / T25 - 1, 1)} reported`], ['Growth without FCNR(B) loans', P((T26 - fc) / T25 - 1, 1), 'the underlying pace; management quotes 22.2% gross of IBPC, 20.8% net'],
+    ['Increase from FCNR(B) and wholesale', P(fw, 0), 'low-risk, thin-spread lending'], ['Spread of the book (HHI)', N(hhi), `was ${N(hhi25)} a year ago; below 1,500 is unconcentrated`], ['Retail, rural and MSME share', P(ret, 0), `wholesale is now ${P(wh, 0)} of loans`]
+  ].map(([k, v, d]) => `<div class="card kpi"><div class="k">${k}</div><div class="v num">${v}</div><div class="d">${d}</div></div>`).join('');
+})();
+/* controls */
+function drawControls() {
+  $('#groups').innerHTML = [['all', 'All products', 'var(--ink3)'], ...GK.map(k => [k, GRP[k][0], GRP[k][1]])].map(([k, l, c]) => `<button class="gchip" data-g="${k}" aria-pressed="${S.group === k}"><i style="background:${c}"></i>${l}</button>`).join('');
+  $$('#groups button').forEach(b => b.onclick = () => { S.group = b.dataset.g; render(); });
+  $('#metric').innerHTML = Object.keys(METRICS).map(k => `<button data-m="${k}" aria-pressed="${S.metric === k}">${METRICS[k][0]}</button>`).join('');
+  $$('#metric button').forEach(b => b.onclick = () => { S.metric = b.dataset.m; render(); });
+}
+/* bar chart */
+mount($('#ch-bar'), w => {
+  const [lab, fn, fm] = METRICS[S.metric], rows = PR.filter(p => S.group === 'all' || p.g === S.group).sort((a, b) => fn(b) - fn(a)), L = w < 440 ? 104 : 124, rh = 31, H = rows.length * rh + 8;
+  const real = rows.map(fn).filter(v => v < 1e8), mx = Math.max(...real, 1e-9) * 1.18, mn = Math.min(0, ...real), xs = lin(mn, mx, L, w - 70); let s = '';
+  rows.forEach((p, i) => { const y = 4 + i * rh, v = fn(p), nw = v >= 1e8, x0 = xs(0), x1 = nw ? xs(mx * .9) : xs(v), sel = p.id === S.sel;
+    s += `<g style="cursor:pointer" data-sel="${p.id}" data-tip="${esc(`<b>${p.n}</b><br>${CR(p.inc)} added (${P(p.shareInc, 1)} of the increase)<br>Growth ${p.yoy == null ? 'new book' : P(p.yoy, 1)} · book ${CR(p.s26)}<br>Capital used (illustrative): ${CR(rwaAdded(p))}`)}"><rect x="0" y="${y - 2}" width="${w}" height="${rh - 2}" rx="6" fill="${sel ? 'var(--blush)' : 'transparent'}"/><text x="${L - 8}" y="${y + 17}" text-anchor="end" class="lbl-t" style="${sel ? 'font-weight:800;fill:var(--ink)' : ''}">${p.s}</text><rect x="${Math.min(x0, x1)}" y="${y + 3}" width="${Math.max(2, Math.abs(x1 - x0))}" height="18" rx="4" fill="${GRP[p.g][1]}" ${nw ? 'opacity=".5"' : ''}/><text x="${Math.max(x0, x1) + 6}" y="${y + 17}" class="lbl-t" style="font-weight:800;fill:var(--ink)">${fm(v)}</text></g>`; });
+  return svg(w, H, s, `aria-label="Products ranked by ${lab}"`);
+}, el => $$('[data-sel]', el).forEach(g => g.addEventListener('click', () => { S.sel = g.dataset.sel; render(); })));
+/* detail */
+function spark(vals, w, h, c) { const mn = Math.min(...vals), mx = Math.max(...vals), xs = lin(0, vals.length - 1, 4, w - 4), ys = lin(mn, mx === mn ? mn + 1 : mx, h - 4, 4); return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="display:block"><path d="M${vals.map((v, i) => xs(i) + ',' + ys(v)).join(' L')}" fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round"/>${vals.map((v, i) => `<circle cx="${xs(i)}" cy="${ys(v)}" r="${i === vals.length - 1 ? 4 : 2.5}" fill="${c}" stroke="var(--surface)" stroke-width="1.5" data-tip="${QL[i]}: ${v.toFixed(2)}%"/>`).join('')}</svg>`; }
+function flag(a) { const d = (a.g[4] - a.g[0]) * 100, smaUp = a.sma[4] > a.sma[3] + .001; return { d, f: d >= 10 ? ['warn', 'Gross NPA rising'] : d <= -10 ? ['good', 'Gross NPA improving'] : ['mute', 'Gross NPA stable'], smaUp }; }
+function renderDetail() {
+  const p = byId(S.sel), a = p.aq ? AQ[p.aq] : null, g = GRP[p.g];
+  const mixbar = (lab, v) => `<div style="display:grid;grid-template-columns:62px 1fr 48px;gap:8px;align-items:center;font-size:12px"><span style="color:var(--ink3)">${lab}</span><div style="height:10px;border-radius:5px;background:var(--line);overflow:hidden"><div style="width:${v * 100 / .25 > 100 ? 100 : v * 100 / .25}%;height:100%;background:${g[1]}"></div></div><b class="num">${P(v, 1)}</b></div>`;
+  let h = `<header><div><h2>${p.n}</h2><div style="margin-top:6px"><span class="chip mute"><i style="width:9px;height:9px;border-radius:3px;background:${g[1]};display:inline-block"></i>${g[0]}</span></div></div></header>
+  <div class="sgrid"><div class="stat"><span class="k">Loans, Sep-26</span><span class="v num">${CR(p.s26)}</span></div><div class="stat"><span class="k">Growth in 12 months</span><span class="v num">${p.yoy == null ? 'New' : P(p.yoy, 1)}</span></div><div class="stat"><span class="k">Added in 12 months</span><span class="v num">${CR(p.inc)}</span></div><div class="stat"><span class="k">Share of the increase</span><span class="v num">${P(p.shareInc, 1)}</span></div></div>
+  <div style="display:flex;flex-direction:column;gap:6px;margin-top:12px"><div class="l" style="font-size:12.5px;font-weight:700">Share of the whole loan book</div>${mixbar('Dec-18', p.mix18)}${mixbar('Sep-25', p.mix25)}${mixbar('Sep-26', p.mix26)}</div>
+  <div class="ctl"><label for="rw"><span>Risk weight (illustrative)</span><span class="val" id="rwv"></span></label><input type="range" id="rw" min="0" max="1.5" step="0.05" value="${p.rw}"><div class="hint" id="rwh"></div></div>`;
+  if (a) { const f = flag(a); h += `<div style="margin-top:12px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:12.5px">Asset quality${p.aq === 'msme' ? ' (MSME as a whole)' : ''}</b><span style="display:flex;gap:6px;flex-wrap:wrap"><span class="chip ${f.f[0]}">${f.f[1]}</span>${f.smaUp ? '<span class="chip warn">Early stress up</span>' : ''}</span></div>
+    <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px">${[['Gross NPA', a.g, 'var(--s-base)'], ['Net NPA', a.nn, 'var(--s-bear)'], ['Early stress (SMA)', a.sma, 'var(--s-stress)']].map(([l, v, c]) => `<div class="stat"><span class="k">${l}</span><span class="v num" style="font-size:16px">${v[4].toFixed(2)}%</span>${spark(v, 90, 30, c)}<span style="font-size:11px;color:var(--ink3)">${v[0].toFixed(2)}% a year ago</span></div>`).join('')}</div></div>`; }
+  else h += `<div class="note" style="margin-top:12px">The bank does not report gross NPA, net NPA or early-stress ratios for this line separately, so quality cannot be checked here.</div>`;
+  h += `<p style="margin-top:12px;font-size:13px">${p.note}</p>`;
+  $('#detail').innerHTML = h;
+  const i = $('#rw'); const upd = () => { p.rw = +i.value; $('#rwv').textContent = P(p.rw, 0); $('#rwh').textContent = `Adds about ${CR(rwaAdded(p))} of risk-weighted assets this year (default ${P(p.rw0, 0)}).`; setRangeFill(i); };
+  upd(); i.oninput = () => { upd(); drawCap(); drawRWGrid(true); if (S.metric === 'rwa') $('#ch-bar')._go(); };
+}
+/* mix shift */
+mount($('#ch-mix'), w => {
+  const cols = [['Dec-18 merger', 'mix18'], ['Sep-25', 'mix25'], ['Sep-26', 'mix26']], L = 92, rh = 54, H = cols.length * rh + 6; let s = '';
+  cols.forEach(([lab, key], r) => { const y = 6 + r * rh; s += `<text x="${L - 8}" y="${y + 27}" text-anchor="end" class="lbl-t" style="font-weight:700;fill:var(--ink)">${lab}</text>`; let x = L; const iw = w - L - 6;
+    GK.forEach(k => { const v = PR.filter(p => p.g === k).reduce((a, p) => a + p[key], 0), ww = v * iw; if (v <= 0) return; s += `<rect x="${x + 1}" y="${y + 6}" width="${Math.max(0, ww - 2)}" height="40" rx="4" fill="${GRP[k][1]}" data-tip="${esc(`<b>${lab} · ${GRP[k][0]}</b><br>${P(v, 1)} of the loan book`)}"/>`; if (ww > 38) s += `<text x="${x + ww / 2}" y="${y + 31}" text-anchor="middle" style="font-weight:800;font-size:11.5px;fill:#fff;pointer-events:none">${(v * 100).toFixed(0)}%</text>`; x += ww; }); });
+  return svg(w, H, s, 'Loan book mix by group over time');
+});
+$('#lg-groups').innerHTML = GK.map(k => `<span><i style="background:${GRP[k][1]}"></i>${GRP[k][0]}</span>`).join('');
+/* seasoning */
+function renderSeason() {
+  const t = S.thr, fast = PR.filter(p => (p.yoy != null ? p.yoy > t : !S.exf && p.g === 'fcnr') && !(S.exf && p.g === 'fcnr')), base26 = S.exf ? T26 - byId('fcnr').s26 : T26, baseInc = S.exf ? TI - byId('fcnr').inc : TI;
+  const b = fast.reduce((a, p) => a + p.s26, 0) / base26, i = fast.reduce((a, p) => a + p.inc, 0) / baseInc;
+  $('#thr-v').textContent = P(t, 0);
+  $('#season').innerHTML = `<div class="sgrid"><div class="stat"><span class="k">Share of today's book</span><span class="v num">${P(b, 0)}</span></div><div class="stat"><span class="k">Share of the increase</span><span class="v num">${P(i, 0)}</span></div></div>
+   <div style="height:12px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:10px"><div style="width:${b * 100}%;height:100%;background:var(--brand)"></div></div>
+   <div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:6px">${fast.sort((a, c) => c.s26 - a.s26).map(p => `<span class="chip mute" data-tip="${esc(p.n + ': growth ' + (p.yoy == null ? 'new' : P(p.yoy, 0)) + ', book ' + CR(p.s26))}"><i style="width:8px;height:8px;border-radius:2px;background:${GRP[p.g][1]};display:inline-block"></i>${p.s} ${p.yoy == null ? '' : P(p.yoy, 0)}</span>`).join('')}</div>
+   <div class="note" style="margin-top:10px">${b > .4 ? `About <b>${P(b, 0)}</b> of today's loans are in lines growing faster than ${P(t, 0)}. That is not a problem in itself, but today's low credit cost has not yet been tested on these books through a full cycle.` : `Only <b>${P(b, 0)}</b> of today's loans are in lines growing faster than ${P(t, 0)}, so most of the book is already seasoned.`}</div>`;
+}
+$('#thr').oninput = e => { S.thr = +e.target.value; setRangeFill(e.target); renderSeason(); }; $('#exf').onchange = e => { S.exf = e.target.checked; renderSeason(); };
+/* matrix */
+const MAT = [['mort', 'Mortgages', 'mort', 8.71, -27, 64211], ['veh', 'Vehicles', 'veh', 17.25, 4, 35464], ['cons', 'Consumer', 'cons', 25.26, 66, 60324], ['card', 'Cards', 'card', 14.32, 50, 9875], ['mfi', 'Microfinance', 'mfi', -6.58, 522, 6825], ['bb', 'Business and MSME', 'msme', 16.5, 13, 14381 + 11062 + 14295]];
+mount($('#ch-mat'), w => {
+  const H = 340, m = { l: 48, r: 14, t: 16, b: 38 }, xs = lin(-10, 32, m.l, w - m.r), ys = lin(-50, 110, H - m.b, m.t), mx0 = xs(20.8), my0 = ys(0); let s = '<g class="ax">';
+  ticks(-50, 110, 5).forEach(t => s += `<line class="g" x1="${m.l}" x2="${w - m.r}" y1="${ys(t)}" y2="${ys(t)}"/><text x="${m.l - 6}" y="${ys(t) + 4}" text-anchor="end" class="t">${t > 0 ? '+' : ''}${t}</text>`); [-10, 0, 10, 20, 30].forEach(t => s += `<text x="${xs(t)}" y="${H - 20}" text-anchor="middle" class="t">${t}%</text>`); s += `</g>`;
+  s += `<rect x="${mx0}" y="${m.t}" width="${w - m.r - mx0}" height="${my0 - m.t}" fill="var(--s-bull)" opacity=".08"/><rect x="${m.l}" y="${my0}" width="${mx0 - m.l}" height="${H - m.b - my0}" fill="var(--s-bear)" opacity=".08"/>`;
+  s += `<line x1="${mx0}" x2="${mx0}" y1="${m.t}" y2="${H - m.b}" stroke="var(--ink3)" stroke-dasharray="4 4"/><line x1="${m.l}" x2="${w - m.r}" y1="${my0}" y2="${my0}" stroke="var(--ink3)"/>`;
+  s += `<text x="${w - m.r - 6}" y="${m.t + 14}" text-anchor="end" class="lbl-t" style="font-weight:800;fill:var(--good)">Growing fast, quality improving</text><text x="${m.l + 6}" y="${H - m.b - 8}" class="lbl-t" style="font-weight:800;fill:var(--warn)">Slow growth, quality slipping</text><text x="${mx0 - 5}" y="${m.t + 14}" text-anchor="end" class="lbl-t" style="fill:var(--ink3);font-size:10px">bank underlying growth 20.8%</text>`;
+  MAT.forEach(([id, lab, aq, g, d, book]) => { const r = Math.sqrt(book) / 12, off = d > 110, yy = off ? ys(104) : ys(d), x = xs(g), sel = id === S.sel || (aq === 'msme' && gOf(S.sel) === 'biz' && id === 'bb');
+    s += `<g style="cursor:pointer" data-sel="${id}" data-tip="${esc(`<b>${lab}</b><br>Growth ${g.toFixed(1)}% · gross NPA change over 12 months ${d > 0 ? '−' : '+'}${Math.abs(d)} bps (${d > 0 ? 'improved' : 'worse'})<br>Loans ${CR(book)}`)}"><circle cx="${x}" cy="${yy}" r="${r}" fill="${GRP[gOf(id)][1]}" opacity=".78" stroke="${sel ? 'var(--ink)' : 'var(--surface)'}" stroke-width="${sel ? 3 : 2}"/>${off ? `<path d="M${x},${yy - r - 8} l-6,9 h12z" fill="var(--ink2)"/>` : ''}<text x="${x}" y="${yy - r - (off ? 12 : 6)}" text-anchor="middle" class="lbl-t halo" style="font-weight:700;fill:var(--ink)">${lab}${off ? ' (+' + d + ' bps)' : ''}</text></g>`; });
+  s += `<text x="${m.l + (w - m.l - m.r) / 2}" y="${H - 4}" text-anchor="middle" class="t" style="font-family:var(--f-mono);font-size:10.5px;fill:var(--ink3)">GROWTH IN 12 MONTHS →</text><text transform="translate(12 ${H / 2}) rotate(-90)" text-anchor="middle" class="t" style="font-family:var(--f-mono);font-size:10.5px;fill:var(--ink3)">GROSS NPA IMPROVEMENT, BPS →</text>`;
+  return svg(w, H, s, 'Growth against change in gross NPA');
+}, el => $$('[data-sel]', el).forEach(g => g.addEventListener('click', () => { S.sel = g.dataset.sel; render(); })));
+/* capital */
+function drawCap() { const el = $('#ch-cap'); el._go && el._go(); renderCapNote(); renderRWCheck(); }
+mount($('#ch-cap'), w => {
+  const tr = totalRwaAdded(), rows = GK.map(k => { const ps = PR.filter(p => p.g === k); return { k, inc: ps.reduce((a, p) => a + p.inc, 0) / TI, rwa: ps.reduce((a, p) => a + rwaAdded(p), 0) / tr }; }), L = 112, rh = 46, H = rows.length * rh + 12, xs = lin(0, Math.max(...rows.map(r => Math.max(r.inc, r.rwa))) * 1.05, L, w - 128); let s = '';
+  rows.forEach((r, i) => { const y = 6 + i * rh; s += `<text x="${L - 8}" y="${y + 24}" text-anchor="end" class="lbl-t" style="font-weight:700;fill:var(--ink)">${GRP[r.k][0].replace(' and ', ' & ')}</text><rect x="${L}" y="${y + 4}" width="${Math.max(2, xs(r.inc) - L)}" height="14" rx="3" fill="${GRP[r.k][1]}" data-tip="${esc(`${GRP[r.k][0]}: ${P(r.inc, 1)} of the loan increase`)}"/><text x="${xs(r.inc) + 5}" y="${y + 15}" class="lbl-t">${P(r.inc, 0)} of loans</text><rect x="${L}" y="${y + 22}" width="${Math.max(2, xs(Math.max(0, r.rwa)) - L)}" height="14" rx="3" fill="${GRP[r.k][1]}" opacity=".45" data-tip="${esc(`${GRP[r.k][0]}: ${P(r.rwa, 1)} of RWA added (illustrative)`)}"/><text x="${xs(Math.max(0, r.rwa)) + 5}" y="${y + 33}" class="lbl-t" style="font-weight:800;fill:var(--ink)">${P(r.rwa, 0)} of capital used</text>`; });
+  return svg(w, H, s, 'Share of loan increase against share of RWA added by group');
+});
+function renderCapNote() {
+  const tr = totalRwaAdded(), fw = PR.filter(p => p.g === 'fcnr' || p.g === 'whole'), fi = fw.reduce((a, p) => a + p.inc, 0) / TI, fr = fw.reduce((a, p) => a + rwaAdded(p), 0) / tr;
+  $('#cap-note').innerHTML = `<div class="note" style="margin-top:8px">FCNR(B)-backed and wholesale lending supplied <b>${P(fi, 0)}</b> of the new loans but, with these weights, only about <b>${P(fr, 0)}</b> of the capital used. That is the capital-efficient side of the growth story. The other side is that these loans earn thin spreads, so they add volume faster than profit.</div>`;
+}
+function drawRWGrid(light) {
+  if (!light) { $('#rwgrid').innerHTML = PR.map(p => `<label>${p.s}<span><input type="number" min="0" max="200" step="5" value="${Math.round(p.rw * 100)}" data-rw="${p.id}"> %</span></label>`).join(''); $$('#rwgrid input').forEach(i => i.oninput = () => { const q = byId(i.dataset.rw); q.rw = clamp(+i.value / 100, 0, 2); if (q.id === S.sel) renderDetail(); drawCap(); if (S.metric === 'rwa') $('#ch-bar')._go(); }); }
+}
+function renderRWCheck() {
+  const l25 = PR.reduce((a, p) => a + p.s25 * p.rw, 0), l26 = PR.reduce((a, p) => a + p.s26 * p.rw, 0), r25 = RWA.s25 - l25, r26 = RWA.s26 - l26;
+  $('#rwcheck').innerHTML = `<b>Sense check.</b> Loans at these weights account for ${CR(l26)} of the ${CR(RWA.s26)} reported RWA at Sep-26. The remainder, ${CR(r26)} (${P(r26 / RWA.s26, 0)}), covers operational risk, market risk and other assets; a year ago the same remainder was ${CR(r25)} (${P(r25 / RWA.s25, 0)}). A remainder that is small, negative or jumping around would mean the weights are off.`;
+}
+$('#rwreset').onclick = () => { PR.forEach(p => p.rw = p.rw0); drawRWGrid(false); renderDetail(); drawCap(); if (S.metric === 'rwa') $('#ch-bar')._go(); };
+/* early warning */
+function renderMini() {
+  $('#mini').innerHTML = Object.keys(AQ).map(k => { const a = AQ[k], f = flag(a), sel = byId(S.sel).aq === k, id = PR.find(p => p.aq === k).id;
+    return `<div class="mc" data-open="${id}" style="${sel ? 'border-color:var(--brand);background:var(--blush)' : ''}"><h4><span>${a.n}</span><span class="chip ${f.f[0]}">${f.f[1].replace('Gross NPA ', '')}</span></h4><div style="display:flex;justify-content:space-between;align-items:flex-end;gap:8px;margin-top:6px"><div><div class="num" style="font-size:22px;font-weight:800">${a.g[4].toFixed(2)}%</div><div style="font-size:11.5px;color:var(--ink3)">gross NPA · ${a.g[0].toFixed(2)}% a year ago</div></div>${spark(a.g, 96, 38, 'var(--s-base)')}</div><div style="display:flex;justify-content:space-between;gap:8px;margin-top:8px;font-size:12px;color:var(--ink2)"><span>Early stress <b class="num">${a.sma[4].toFixed(2)}%</b></span>${f.smaUp ? '<span class="chip warn">up on last quarter</span>' : '<span class="chip good">not rising</span>'}</div></div>`; }).join('');
+  $$('#mini [data-open]').forEach(c => c.onclick = () => { S.sel = c.dataset.open; render(); });
+}
+/* verdict */
+function renderVerdict() {
+  const fw = PR.filter(p => p.g === 'fcnr' || p.g === 'whole').reduce((a, p) => a + p.inc, 0) / TI, hhi = PR.reduce((a, p) => a + (p.mix26 * 100) ** 2, 0);
+  $('#v-good').innerHTML = [`The unsecured books are healing while they grow: consumer loans grew 25% and gross NPA fell 66 bps; microfinance NPA fell from 7.76% to 2.54%.`, `The book is broad: no line is above 21%, HHI ${N(hhi)}, and wholesale is down from about 65% of loans at the merger to 20%.`, `More than half of the increase (${P(fw, 0)}) came from lines that use little capital and carry low credit risk.`].map(t => `<li><span>${t}</span></li>`).join('');
+  $('#v-watch').innerHTML = ['Mortgages, the largest book, are the one line where gross NPA is rising (+27 bps), and early stress ticked up too.', 'Credit-card early-stress accounts rose again in the latest quarter (1.35% to 1.49%).', 'About half of today\'s book is in lines growing faster than 25%, so credit cost has not been tested across a cycle on them.', 'Low-spread lending (FCNR(B), wholesale) lifts volume faster than profit, which is why headline growth overstates the earnings effect.'].map(t => `<li><span>${t}</span></li>`).join('');
+  $('#v-ask').innerHTML = ['Yield, cost and credit loss by product are not disclosed, so product-level returns cannot be verified.', 'Management claims for wholesale (cost-to-income about 32–33%, return on assets up to 1.6–1.7%) and cards (cost-to-income 240% to 77.5%) are not reported in the filings.', 'Book age (vintages) and roll rates by product would show how the fast-growing lines will season.', 'Risk weights by product are not published, so the capital view here is an estimate.'].map(t => `<li><span>${t}</span></li>`).join('');
+}
+/* render */
+function render() {
+  drawControls(); const m = METRICS[S.metric];
+  $('#bar-title').textContent = { inc: 'Where the new loans came from', share: 'Who supplied the increase', yoy: 'Which books grew fastest', rwa: 'Which books used the most capital' }[S.metric];
+  $('#bar-plain').textContent = { inc: 'Rupees of loans added between Sep-25 and Sep-26, by product. Click a row for the full picture.', share: 'Each product\'s share of the ₹80,332 cr increase. FCNR(B) and wholesale together are over half.', yoy: 'Growth over 12 months. New books and small bases show high rates, so check the rupee view too.', rwa: 'Illustrative risk-weighted assets added by each product, using the editable weights below.' }[S.metric];
+  $('#ch-bar')._go(); renderDetail(); $('#ch-mat')._go(); renderMini(); renderCapNote(); renderRWCheck();
+}
+nav('d3'); renderSeason(); setRangeFill($('#thr')); $('#thr-v').textContent = P(S.thr, 0); drawRWGrid(false); renderVerdict(); render();
+document.body.insertAdjacentHTML('beforeend', FOOT);
+
+</script>
+<style>.tt{border-bottom:1px dotted currentColor;cursor:help}#tip{position:fixed;z-index:99;max-width:260px;padding:8px 10px;border-radius:8px;background:#222;color:#fff;font:14px/1.45 sans-serif;display:none;pointer-events:none}.fold>summary{cursor:pointer;font-weight:700;padding:8px 0}</style>
+<script>(function(){var T=[["ROE", "Yearly profit on every \u20b9100 of shareholders\u2019 money"], ["ROA", "Profit on every \u20b9100 of assets"], ["CET1", "The bank\u2019s own safety money, as a % of risk-weighted loans"], ["RWA", "Loans counted by how risky they are"], ["NIM", "Interest earned minus interest paid, per \u20b9100 of earning assets"], ["CoE|[Cc]ost of equity", "Yearly return investors expect for taking the risk"], ["[Cc]ost-to-income", "Rupees spent to earn \u20b9100. Lower is better"], ["[Cc]redit cost", "Money set aside for loans that may not be repaid"], ["NPA", "Bad loans"], ["SMA(?:-[12])?", "Late-paying loans: an early warning"], ["bps", "100 bps = 1 percentage point"], ["FCNR\\(B\\)", "Foreign-currency deposits; loans backed by them are very safe but earn little"], ["PAT", "Profit after tax"], ["NII", "Interest earned minus interest paid"], ["BVPS", "The bank\u2019s net worth per share"], ["P/B", "Share price divided by net worth per share"], ["[Bb]eta", "How sharply the share moves compared with the market"], ["HHI", "How bunched the loans are. Lower means better spread"], ["IBPC", "Loans temporarily shared with other banks"], ["pp", "Percentage points"], ["FY\\d\\dE", "E means estimate; FY is the year ending March"], ["MSME", "Micro, small and medium businesses"], ["LAP", "Loan against property"]],F=[];
+var re=new RegExp('(?<![A-Za-z])('+T.map(t=>'(?:'+t[0]+')').join('|')+')(?![A-Za-z])','g');
+function def(w){for(var t of T)if(new RegExp('^(?:'+t[0]+')$').test(w))return t[1]}
+var tip=document.createElement('div');tip.id='tip';document.body.appendChild(tip);
+function show(e){var s=e.target.closest&&e.target.closest('.tt');if(!s){tip.style.display='none';return}tip.textContent=s.dataset.d;tip.style.display='block';var r=s.getBoundingClientRect();tip.style.left=Math.max(8,Math.min(r.left,innerWidth-276))+'px';tip.style.top=(r.bottom+6)+'px'}
+['mouseover','click','focusin'].forEach(n=>document.addEventListener(n,show));addEventListener('scroll',()=>tip.style.display='none');
+function mark(){var w=document.createTreeWalker(document.body,4),a=[],n;while(n=w.nextNode()){var p=n.parentElement;if(!p.closest('script,style,svg,button,select,option,summary,.tt,#tip,nav,h1,textarea')&&n.nodeValue.match(re))a.push(n)}
+a.forEach(n=>{var f=document.createDocumentFragment();n.nodeValue.split(re).forEach((x,i)=>{if(i%2){var s=document.createElement('span');s.className='tt';s.tabIndex=0;s.dataset.d=def(x);s.textContent=x;f.appendChild(s)}else if(x)f.appendChild(document.createTextNode(x))});var p=n.parentElement;
+if(/flex|grid/.test(getComputedStyle(p).display)){var k=document.createElement('span');k.appendChild(f);f=k}n.replaceWith(f)})}
+document.querySelectorAll('h2').forEach(h=>{if(!F.includes(h.textContent.trim()))return;var c=h.closest('section'),d=document.createElement('details');d.className=c.className+' fold';d.style.cssText=c.style.cssText;var s=document.createElement('summary');s.textContent=h.textContent+' (click to open)';c.before(d);d.append(s,c);d.ontoggle=()=>dispatchEvent(new Event('resize'))});
+var o=new MutationObserver(()=>{o.disconnect();mark();watch()});function watch(){o.observe(document.body,{childList:true,subtree:true,characterData:true})}mark();watch()})();</script></body></html>
